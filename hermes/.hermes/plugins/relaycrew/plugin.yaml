@@ -1,0 +1,33 @@
+name: relaycrew
+version: 1.0.0
+description: Structured Constella journal, production, approval, and publishing tools
+author: Constella
+provides_tools:
+  - journal_log_event
+  - journal_query
+  - run_start
+  - run_request_asset
+  - asset_ingest
+  - tts_narrate
+  - render_reel
+  - approve_run
+  - publish_run
+provides_hooks:
+  - pre_tool_call
+requires_env:
+  - name: RELAYCREW_API_BASE_URL
+    description: Loopback Constella HTTP origin, for example http://127.0.0.1:8787
+    secret: false
+  - name: RELAYCREW_WORKSPACE_ID
+    description: Server-issued workspace identity; never supplied by the model
+    secret: false
+optional_env:
+  - name: RELAYCREW_API_TOKEN
+    description: Constella transport credential, sent only as an HTTP Authorization header
+    secret: true
+  - name: RELAYCREW_API_PREFIX
+    description: HTTP route prefix (default /api/hermes)
+    secret: false
+  - name: RELAYCREW_HTTP_TIMEOUT_SECONDS
+    description: Request timeout in seconds (default 30)
+    secret: false

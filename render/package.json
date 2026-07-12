@@ -1,0 +1,27 @@
+{
+  "name": "relaycrew-media-builder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deterministic 1080x1920 Constella reels for HyperFrames 0.7.54",
+  "type": "commonjs",
+  "bin": {
+    "relaycrew-render": "./src/cli.js"
+  },
+  "scripts": {
+    "validate": "node src/cli.js validate examples/story.example.json",
+    "doctor": "node src/cli.js doctor",
+    "warmup": "node src/cli.js warmup --timeout 15000",
+    "dry-run": "node src/cli.js dry-run examples/story.example.json",
+    "render:sample": "node src/cli.js render examples/story.example.json --timeout 180000",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "hyperframes": "0.7.54"
+  },
+  "optionalDependencies": {
+    "ffmpeg-static": "^5.2.0"
+  }
+}

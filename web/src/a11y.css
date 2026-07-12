@@ -1,0 +1,32 @@
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.button:focus-visible,
+.workspace-action:focus-visible,
+.reel-preview:focus-visible {
+  box-shadow: 0 0 0 5px rgba(37, 99, 255, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .feature-card,
+  .process-grid article,
+  .proof-card {
+    opacity: 1;
+    transform: none;
+  }
+}

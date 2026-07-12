@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://relaycrew.local/schemas/render-input.json",
+  "title": "Constella build reel render input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["story", "assets", "outputPath"],
+  "properties": {
+    "story": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "hook", "narration", "captions"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "hook": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "narration": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "captions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "oneOf": [
+              { "type": "string", "minLength": 1, "maxLength": 180 },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["text", "start", "end"],
+                "properties": {
+                  "text": { "type": "string", "minLength": 1, "maxLength": 180 },
+                  "start": { "type": "number", "minimum": 0, "maximum": 20 },
+                  "end": { "type": "number", "exclusiveMinimum": 0, "maximum": 20 }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "type": { "enum": ["image", "video"] },
+              "fit": { "enum": ["cover", "contain"] }
+            }
+          }
+        ]
+      }
+    },
+    "audioPath": { "type": ["string", "null"] },
+    "outputPath": { "type": "string", "pattern": "\\.[mM][pP]4$" },
+    "durationSeconds": { "type": "number", "minimum": 5, "maximum": 20 }
+  }
+}

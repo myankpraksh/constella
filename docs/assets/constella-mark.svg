@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="constella-mark-title">
+  <title id="constella-mark-title">Constella constellation mark</title>
+  <defs>
+    <linearGradient id="orbit-left" x1="14" y1="16" x2="49" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B38C1"/>
+      <stop offset="1" stop-color="#B8A7FF"/>
+    </linearGradient>
+    <linearGradient id="orbit-right" x1="78" y1="17" x2="112" y2="111" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563FF"/>
+      <stop offset=".54" stop-color="#2563FF"/>
+      <stop offset="1" stop-color="#B8A7FF"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-width="3.2">
+    <path d="M45 17A50 50 0 0 0 17 51" stroke="url(#orbit-left)"/>
+    <path d="M78 18A50 50 0 0 1 111 58" stroke="#2563FF"/>
+    <path d="M111 84A50 50 0 0 1 59 112" stroke="url(#orbit-right)"/>
+    <path d="M34 105A50 50 0 0 1 17 77" stroke="#B8A7FF"/>
+    <path d="M61 30L49 65 38 97M29 64L96 73" stroke="#0B132B"/>
+  </g>
+  <circle cx="64" cy="16" r="10" fill="#0B132B" stroke="#F7F8FA" stroke-width="3"/>
+  <circle cx="16" cy="64" r="9" fill="#B8A7FF" stroke="#F7F8FA" stroke-width="3"/>
+  <circle cx="110" cy="72" r="9" fill="#2563FF" stroke="#F7F8FA" stroke-width="3"/>
+  <circle cx="46" cy="110" r="9" fill="#B8A7FF" stroke="#F7F8FA" stroke-width="3"/>
+</svg>

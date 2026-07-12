@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F7F8FA" />
+    <meta name="description" content="Constella is one Hermes-powered assistant coordinating a constellation of specialist agents." />
+    <title>Constella — One assistant. A constellation of agents.</title>
+    <link rel="icon" href="/constella-mark.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="page-glow page-glow-one"></div>
+    <div class="page-glow page-glow-two"></div>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Constella home">
+        <img src="/constella-mark.svg" alt="" />
+        <span>Constella</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#agents">Agents</a>
+        <a href="#how">How it works</a>
+        <a href="#proof">Live proof</a>
+      </nav>
+      <div class="auth-slot">
+        <button class="button button-ghost" id="sign-in-button" type="button">Sign in</button>
+        <div id="user-button"></div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero shell">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> Hermes-powered agent operations</div>
+          <h1>One assistant.<br /><em>A constellation of agents.</em></h1>
+          <p class="hero-lede">Tell Constella what happened. It remembers the evidence, coordinates specialist agents, creates the story, and waits for your approval before anything goes live.</p>
+          <div class="hero-actions">
+            <button class="button button-primary" id="get-started-button" type="button">Create your workspace <span aria-hidden="true">↗</span></button>
+            <a class="button button-secondary" data-demo-link href="#proof">Watch the live proof</a>
+          </div>
+          <div class="trust-row">
+            <span><b aria-hidden="true">✓</b> Human-gated publishing</span>
+            <span><b aria-hidden="true">✓</b> Durable memory</span>
+            <span><b aria-hidden="true">✓</b> Bring your own integrations</span>
+          </div>
+        </div>
+
+        <div class="orbit-card" role="img" aria-label="Constella coordinates Journal, Social, Research, and Builder agents">
+          <div class="orbit orbit-outer"></div>
+          <div class="orbit orbit-inner"></div>
+          <div class="agent-node node-journal"><span>J</span><small>Journal</small></div>
+          <div class="agent-node node-social"><span>S</span><small>Social</small></div>
+          <div class="agent-node node-research"><span>R</span><small>Research</small></div>
+          <div class="agent-node node-builder"><span>+</span><small>Builder</small></div>
+          <div class="core-node"><img src="/constella-mark.svg" alt="" /><strong>Constella</strong><small>Hermes core</small></div>
+          <div class="pulse-label"><span></span> Agent network online</div>
+        </div>
+      </section>
+
+      <section class="signal-strip">
+        <div><strong>9</strong><span>structured Hermes tools</span></div>
+        <div><strong>5</strong><span>durable state tables</span></div>
+        <div><strong>3</strong><span>creation partners</span></div>
+        <div><strong>1</strong><span>human approval gate</span></div>
+      </section>
+
+      <section class="section shell" id="agents">
+        <div class="section-heading">
+          <div><div class="eyebrow"><span></span> Specialist agents</div><h2>Delegate outcomes,<br />not prompts.</h2></div>
+          <p>Each agent has a narrow job, durable state, and access only to the tools it needs. The main Hermes assistant coordinates the crew.</p>
+        </div>
+        <div class="agent-grid">
+          <article class="feature-card feature-card-dark">
+            <div class="feature-icon">01</div><div class="feature-status">Live</div>
+            <h3>Journal Agent</h3><p>Turns Telegram updates into a factual, searchable record of decisions, milestones, blockers, and evidence.</p>
+            <div class="feature-tags"><span>Telegram</span><span>Convex</span><span>Memory</span></div>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">02</div><div class="feature-status">Live</div>
+            <h3>Correspondent</h3><p>Finds a story, asks for missing proof, writes narration, renders a reel, and stops at the human approval gate.</p>
+            <div class="feature-tags"><span>ElevenLabs</span><span>HyperFrames</span><span>Bluesky</span></div>
+          </article>
+          <article class="feature-card feature-card-lavender">
+            <div class="feature-icon">03</div><div class="feature-status feature-status-soon">Next</div>
+            <h3>Agent Builder</h3><p>Describe a new teammate in chat. Constella assembles its skills, tool boundaries, integrations, and deployment.</p>
+            <div class="feature-tags"><span>Skills</span><span>MCP</span><span>Adapters</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section process-section" id="how">
+        <div class="shell">
+          <div class="section-heading light-heading">
+            <div><div class="eyebrow light"><span></span> One continuous loop</div><h2>From messy update<br />to approved story.</h2></div>
+            <p>Autonomy where it helps. Deterministic boundaries where it matters.</p>
+          </div>
+          <div class="process-grid">
+            <article><span>01</span><h3>Journal</h3><p>Send a voice note, photo, or build update in Telegram.</p></article>
+            <article><span>02</span><h3>Verify</h3><p>Hermes detects missing evidence and asks for exactly what it needs.</p></article>
+            <article><span>03</span><h3>Create</h3><p>ElevenLabs narrates while HyperFrames assembles the vertical reel.</p></article>
+            <article><span>04</span><h3>Approve</h3><p>Nothing publishes until you approve that exact artifact version.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell" id="proof">
+        <div class="proof-card">
+          <div class="proof-copy">
+            <div class="eyebrow"><span></span> Running system, not a mockup</div>
+            <h2>Watch Constella's<br />verified proof reel.</h2>
+            <p>This artifact passed the real path: Hermes → evidence request → ElevenLabs → HyperFrames → immutable approval → Convex publication.</p>
+            <a class="button button-primary" data-demo-link href="https://marvelous-porpoise-859.convex.site/reels/hermes-1783849165258-07b8e1ea-v1" target="_blank" rel="noreferrer">Open the live publication <span aria-hidden="true">↗</span></a>
+          </div>
+          <a class="reel-preview" data-demo-link href="https://marvelous-porpoise-859.convex.site/reels/hermes-1783849165258-07b8e1ea-v1" target="_blank" rel="noreferrer" aria-label="Open the live Constella proof reel">
+            <div class="reel-brand"><img src="/constella-mark.svg" alt="" /><span>CONSTELLA</span></div>
+            <div class="reel-stars"></div>
+            <div class="play-button" aria-hidden="true">▶</div>
+            <div class="reel-caption"><small>APPROVED BUILD JOURNAL</small><strong>Hermes shipped the story.</strong></div>
+          </a>
+        </div>
+      </section>
+
+      <section class="workspace shell" id="workspace" hidden>
+        <div class="workspace-top">
+          <div><div class="eyebrow"><span></span> Your workspace</div><h2 id="workspace-greeting">Welcome to Constella.</h2></div>
+          <span class="workspace-badge"><i></i> Early access active</span>
+        </div>
+        <div class="workspace-grid">
+          <a class="workspace-action" data-telegram-link href="https://t.me/mayankcrewbot" target="_blank" rel="noreferrer"><span class="action-number">01</span><div><strong>Open your assistant</strong><small>Start journaling in Telegram</small></div><b aria-hidden="true">↗</b></a>
+          <a class="workspace-action" data-demo-link href="https://marvelous-porpoise-859.convex.site/reels/hermes-1783849165258-07b8e1ea-v1" target="_blank" rel="noreferrer"><span class="action-number">02</span><div><strong>Inspect live proof</strong><small>See an approved Convex publication</small></div><b aria-hidden="true">↗</b></a>
+          <button class="workspace-action" id="profile-button" type="button"><span class="action-number">03</span><div><strong>Manage account</strong><small>Identity and security by Clerk</small></div><b aria-hidden="true">↗</b></button>
+        </div>
+        <p class="workspace-note">This hackathon workspace uses the shared demo agent. Tenant-isolated integration credentials are the next launch phase.</p>
+      </section>
+
+      <section class="final-cta shell">
+        <img src="/constella-mark.svg" alt="" />
+        <h2>Put your updates to work.</h2>
+        <p>One conversation in. A constellation of useful agents out.</p>
+        <button class="button button-primary" id="final-signup-button" type="button">Join Constella early access <span aria-hidden="true">↗</span></button>
+      </section>
+    </main>
+
+    <footer class="site-footer shell"><a class="brand" href="#top"><img src="/constella-mark.svg" alt="" /><span>Constella</span></a><p>Built with Hermes, Convex, ElevenLabs, HyperFrames, Clerk, and care.</p><span>© 2026 Constella</span></footer>
+    <div class="toast" id="auth-toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

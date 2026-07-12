@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#20154d"/>
+      <stop offset="0.48" stop-color="#0d1533"/>
+      <stop offset="1" stop-color="#081018"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="35%" r="62%">
+      <stop offset="0" stop-color="#a77bff" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#a77bff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+  <rect width="1080" height="1920" fill="url(#glow)"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".12">
+    <path d="M80 310h920M80 610h920M80 910h920M80 1210h920M80 1510h920"/>
+    <path d="M180 180v1560M540 180v1560M900 180v1560"/>
+  </g>
+  <g transform="translate(164 560)">
+    <rect width="752" height="660" rx="64" fill="#0b1020" stroke="#b89cff" stroke-width="4"/>
+    <circle cx="104" cy="112" r="44" fill="#8f63ff"/>
+    <path d="M85 112l14 14 29-35" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="180" y="128" fill="#fff" font-family="Arial, sans-serif" font-size="54" font-weight="700">Hermes connected</text>
+    <rect x="72" y="216" width="608" height="2" fill="#fff" opacity=".12"/>
+    <rect x="72" y="286" width="520" height="38" rx="19" fill="#1c2941"/>
+    <rect x="72" y="354" width="420" height="38" rx="19" fill="#1c2941"/>
+    <rect x="72" y="422" width="570" height="38" rx="19" fill="#1c2941"/>
+    <rect x="72" y="522" width="608" height="82" rx="28" fill="#8f63ff"/>
+    <text x="376" y="579" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif" font-size="32" font-weight="700">TOOL CALL VERIFIED</text>
+  </g>
+</svg>
+

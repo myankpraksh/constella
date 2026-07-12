@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.convex/
+node_modules/
+.agents/
+__pycache__/
+*.py[cod]
+.relaycrew/
+dist/
+tmp/
+renders/
+*.log

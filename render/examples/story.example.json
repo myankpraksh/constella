@@ -1,0 +1,22 @@
+{
+  "story": {
+    "title": "Constella can now hear us",
+    "hook": "We gave our AI crew a Telegram front door.",
+    "narration": "Today we connected Hermes to Telegram and verified a real tool call through Grok. The agent can now receive progress, remember it, and act on it.",
+    "captions": [
+      "Hermes is live on Telegram",
+      "Grok completed a real tool call",
+      "Next: turn progress into a narrated reel"
+    ]
+  },
+  "assets": [
+    {
+      "path": "assets/progress.svg",
+      "type": "image",
+      "fit": "cover"
+    }
+  ],
+  "audioPath": "narration.mp3",
+  "outputPath": "out/relaycrew-example.mp4",
+  "durationSeconds": 12
+}

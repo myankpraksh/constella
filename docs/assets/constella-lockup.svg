@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 156" role="img" aria-labelledby="constella-lockup-title constella-lockup-description">
+  <title id="constella-lockup-title">Constella</title>
+  <desc id="constella-lockup-description">One assistant. A constellation of agents.</desc>
+  <defs>
+    <linearGradient id="lockup-orbit-left" x1="14" y1="16" x2="49" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B38C1"/>
+      <stop offset="1" stop-color="#B8A7FF"/>
+    </linearGradient>
+    <linearGradient id="lockup-orbit-right" x1="78" y1="17" x2="112" y2="111" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563FF"/>
+      <stop offset=".54" stop-color="#2563FF"/>
+      <stop offset="1" stop-color="#B8A7FF"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8 8)">
+    <g fill="none" stroke-linecap="round" stroke-width="3.2">
+      <path d="M45 17A50 50 0 0 0 17 51" stroke="url(#lockup-orbit-left)"/>
+      <path d="M78 18A50 50 0 0 1 111 58" stroke="#2563FF"/>
+      <path d="M111 84A50 50 0 0 1 59 112" stroke="url(#lockup-orbit-right)"/>
+      <path d="M34 105A50 50 0 0 1 17 77" stroke="#B8A7FF"/>
+      <path d="M61 30L49 65 38 97M29 64L96 73" stroke="#0B132B"/>
+    </g>
+    <circle cx="64" cy="16" r="10" fill="#0B132B" stroke="#F7F8FA" stroke-width="3"/>
+    <circle cx="16" cy="64" r="9" fill="#B8A7FF" stroke="#F7F8FA" stroke-width="3"/>
+    <circle cx="110" cy="72" r="9" fill="#2563FF" stroke="#F7F8FA" stroke-width="3"/>
+    <circle cx="46" cy="110" r="9" fill="#B8A7FF" stroke="#F7F8FA" stroke-width="3"/>
+  </g>
+  <text x="154" y="82" fill="#0B132B" font-family="Inter, Arial, sans-serif" font-size="70" font-weight="400" letter-spacing="-2.4">Constella</text>
+  <text x="158" y="122" fill="#7B8494" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="400">One assistant. A constellation of agents.</text>
+</svg>

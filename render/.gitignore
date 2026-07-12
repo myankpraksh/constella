@@ -1,0 +1,5 @@
+.work/
+examples/out/
+*.partial-*.mp4
+.relaycrew-work/
+examples/out/

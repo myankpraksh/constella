@@ -1,0 +1,27 @@
+{
+  "name": "relaycrew",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Constella: a Hermes-powered journal and build-in-public agent",
+  "packageManager": "pnpm@11.7.0",
+  "scripts": {
+    "poc:start": "powershell -NoProfile -ExecutionPolicy Bypass -File ./demo.ps1 start",
+    "poc:check": "powershell -NoProfile -ExecutionPolicy Bypass -File ./demo.ps1 check",
+    "poc:logs": "powershell -NoProfile -ExecutionPolicy Bypass -File ./demo.ps1 logs",
+    "poc:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File ./demo.ps1 stop",
+    "poc:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File ./demo.ps1 verify",
+    "wrangler": "wrangler",
+    "hyperframes": "hyperframes"
+  },
+  "dependencies": {
+    "convex": "latest",
+    "ffmpeg-static": "latest",
+    "hyperframes": "latest"
+  },
+  "devDependencies": {
+    "tsx": "latest",
+    "typescript": "latest",
+    "wrangler": "latest"
+  }
+}
