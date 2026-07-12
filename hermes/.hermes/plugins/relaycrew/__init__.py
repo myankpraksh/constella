@@ -25,6 +25,7 @@ def register(ctx):
     for name, schema, handler in (
         ("journal_log_event", schemas.JOURNAL_LOG_EVENT, tools.journal_log_event),
         ("journal_query", schemas.JOURNAL_QUERY, tools.journal_query),
+        ("linkup_research", schemas.LINKUP_RESEARCH, tools.linkup_research),
         ("run_start", schemas.RUN_START, tools.run_start),
         ("run_request_asset", schemas.RUN_REQUEST_ASSET, tools.run_request_asset),
         ("asset_ingest", schemas.ASSET_INGEST, tools.asset_ingest),

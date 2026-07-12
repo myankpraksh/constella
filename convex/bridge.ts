@@ -203,6 +203,32 @@ export const startMeasuring = action({
   },
 });
 
+/** Server-side providers report one immutable latency/cost receipt per step. */
+export const recordTelemetry = action({
+  args: {
+    ...authenticated,
+    contentRunId: v.id("contentRuns"),
+    stepKey: v.string(),
+    actorRole: v.union(
+      v.literal("supervisor"),
+      v.literal("logbook"),
+      v.literal("correspondent"),
+    ),
+    operation: v.string(),
+    provider: v.string(),
+    startedAt: v.number(),
+    completedAt: v.number(),
+    costUsd: v.number(),
+    costSource: v.string(),
+    status: v.union(v.literal("ok"), v.literal("error")),
+  },
+  handler: async (ctx, args): Promise<Id<"runTelemetry">> => {
+    requireBridgeSecret(args.bridgeSecret);
+    const { bridgeSecret: _, ...input } = args;
+    return await ctx.runMutation(internal.telemetry.record, input);
+  },
+});
+
 export const approveArtifact = action({
   args: {
     ...authenticated,

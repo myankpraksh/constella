@@ -146,4 +146,71 @@ export default defineSchema({
       "destination",
       "publishedAt",
     ]),
+
+  /**
+   * Durable manager-to-specialist receipts.  These are deliberately separate
+   * from chat history: a handoff records exactly which task, recent history,
+   * and policy references the receiving role was given.
+   */
+  agentHandoffs: defineTable({
+    workspaceId: v.string(),
+    chatIdentity: v.string(),
+    contentRunId: v.optional(v.id("contentRuns")),
+    managerRole: v.literal("supervisor"),
+    fromRole: v.union(
+      v.literal("supervisor"),
+      v.literal("logbook"),
+      v.literal("correspondent"),
+    ),
+    toRole: v.union(v.literal("logbook"), v.literal("correspondent")),
+    taskCategory: v.union(
+      v.literal("journal.update"),
+      v.literal("journal.query"),
+      v.literal("content.make_post"),
+      v.literal("content.asset_resume"),
+      v.literal("content.approve_publish"),
+    ),
+    currentTask: v.string(),
+    recentJournalEventIds: v.array(v.id("journalEvents")),
+    policyRefs: v.array(v.string()),
+    status: v.union(v.literal("accepted"), v.literal("completed")),
+    createdAt: v.number(),
+  })
+    .index("by_workspace_created_at", ["workspaceId", "createdAt"])
+    .index("by_workspace_content_run", ["workspaceId", "contentRunId", "createdAt"]),
+
+  /** Per-step measurements used to prove task latency and provider cost. */
+  runTelemetry: defineTable({
+    workspaceId: v.string(),
+    chatIdentity: v.string(),
+    contentRunId: v.id("contentRuns"),
+    stepKey: v.string(),
+    actorRole: v.union(
+      v.literal("supervisor"),
+      v.literal("logbook"),
+      v.literal("correspondent"),
+    ),
+    operation: v.string(),
+    provider: v.string(),
+    startedAt: v.number(),
+    completedAt: v.number(),
+    latencyMs: v.number(),
+    costUsd: v.number(),
+    costSource: v.string(),
+    status: v.union(v.literal("ok"), v.literal("error")),
+    createdAt: v.number(),
+  })
+    .index("by_workspace_run_step", ["workspaceId", "contentRunId", "stepKey"])
+    .index("by_workspace_run_created_at", ["workspaceId", "contentRunId", "createdAt"]),
+
+  /** Persisted operator controls. Workflow mutations enforce the paused state. */
+  operatorAgents: defineTable({
+    workspaceId: v.string(),
+    agentId: v.string(),
+    status: v.union(v.literal("running"), v.literal("paused")),
+    operatingBrief: v.string(),
+    version: v.number(),
+    updatedBy: v.string(),
+    updatedAt: v.number(),
+  }).index("by_workspace_agent", ["workspaceId", "agentId"]),
 });

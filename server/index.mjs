@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { ConvexHttpClient } from "convex/browser";
 import { createBridgeServer, createCliRenderer, createElevenLabsTts, createRelayCrewService } from "./bridge.mjs";
 import { createBlueskyPublisher } from "./bluesky.mjs";
+import { createLinkupSearcher } from "./linkup.mjs";
 import { createLocalRelayCrewService } from "./local-service.mjs";
 
 const serverDir = path.dirname(fileURLToPath(import.meta.url));
@@ -34,6 +35,7 @@ const config = {
 const tts = createElevenLabsTts(config);
 const renderer = createCliRenderer(config);
 const blueskyPublisher = createBlueskyPublisher();
+const linkupSearcher = createLinkupSearcher({ apiKey: process.env.LINKUP_API_KEY });
 let service;
 if (convexUrl) {
   if (!config.convexBridgeSecret || config.convexBridgeSecret.length < 32) {
@@ -50,9 +52,9 @@ if (convexUrl) {
       throw new Error("Convex is configured but generated API is missing. Run Convex codegen first.", { cause: error });
     }
   }
-  service = createRelayCrewService({ convex: new ConvexHttpClient(convexUrl), api, config, tts, renderer, blueskyPublisher });
+  service = createRelayCrewService({ convex: new ConvexHttpClient(convexUrl), api, config, tts, renderer, blueskyPublisher, linkupSearcher });
 } else {
-  service = createLocalRelayCrewService({ config, tts, renderer, blueskyPublisher });
+  service = createLocalRelayCrewService({ config, tts, renderer, blueskyPublisher, linkupSearcher });
 }
 const server = createBridgeServer({ service, config });
 server.listen(port, host, () => console.log(`[constella] listening on ${localBaseUrl}/api/hermes (${service.mode ?? "convex"})`));

@@ -122,17 +122,77 @@
         </div>
       </section>
 
-      <section class="workspace shell" id="workspace" hidden>
-        <div class="workspace-top">
-          <div><div class="eyebrow"><span></span> Your workspace</div><h2 id="workspace-greeting">Welcome to Constella.</h2></div>
-          <span class="workspace-badge"><i></i> Early access active</span>
+      <section class="workspace operator-shell shell" id="workspace" hidden>
+        <div class="operator-header">
+          <div>
+            <div class="eyebrow"><span></span> Authenticated control plane</div>
+            <h2 id="workspace-greeting">Welcome to Constella.</h2>
+            <p>Operate the live Hermes crew, inspect durable state, and review every human gate.</p>
+          </div>
+          <div class="operator-header-actions">
+            <span class="workspace-badge" id="ops-freshness"><i></i> Connecting to Convex</span>
+            <button class="button button-ghost button-compact ops-unlock" id="ops-unlock" type="button">Unlock controls</button>
+            <button class="ops-icon-button" id="ops-refresh" type="button" title="Refresh live data" aria-label="Refresh live data">↻</button>
+            <button class="button button-ghost button-compact" id="profile-button" type="button">Account</button>
+          </div>
         </div>
-        <div class="workspace-grid">
-          <a class="workspace-action" data-telegram-link href="https://t.me/mayankcrewbot" target="_blank" rel="noreferrer"><span class="action-number">01</span><div><strong>Open your assistant</strong><small>Start journaling in Telegram</small></div><b aria-hidden="true">↗</b></a>
-          <a class="workspace-action" data-demo-link href="https://marvelous-porpoise-859.convex.site/reels/hermes-1783849165258-07b8e1ea-v1" target="_blank" rel="noreferrer"><span class="action-number">02</span><div><strong>Inspect live proof</strong><small>See an approved Convex publication</small></div><b aria-hidden="true">↗</b></a>
-          <button class="workspace-action" id="profile-button" type="button"><span class="action-number">03</span><div><strong>Manage account</strong><small>Identity and security by Clerk</small></div><b aria-hidden="true">↗</b></button>
+
+        <div class="operator-nav" role="tablist" aria-label="Workspace views">
+          <button class="operator-tab is-active" type="button" role="tab" aria-selected="true" data-ops-tab="overview">Overview</button>
+          <button class="operator-tab" type="button" role="tab" aria-selected="false" data-ops-tab="runs">Runs <span id="ops-run-count">—</span></button>
+          <button class="operator-tab" type="button" role="tab" aria-selected="false" data-ops-tab="journal">Journal <span id="ops-journal-count">—</span></button>
+          <button class="operator-tab" type="button" role="tab" aria-selected="false" data-ops-tab="artifacts">Artifacts <span id="ops-artifact-count">—</span></button>
+          <div class="operator-nav-spacer"></div>
+          <a class="operator-link" data-telegram-link href="https://t.me/mayankcrewbot" target="_blank" rel="noreferrer">Message Hermes ↗</a>
         </div>
-        <p class="workspace-note">This hackathon workspace uses the shared demo agent. Tenant-isolated integration credentials are the next launch phase.</p>
+
+        <div class="ops-loading" id="ops-loading" role="status">
+          <span class="ops-spinner"></span><strong>Loading the durable workspace…</strong><small>Reading runs, approvals, journal memory, artifacts, and telemetry from Convex.</small>
+        </div>
+        <div class="ops-error" id="ops-error" hidden>
+          <strong>Workspace data could not be loaded.</strong><span id="ops-error-message">Try refreshing.</span>
+          <button class="button button-secondary button-compact" id="ops-retry" type="button">Retry</button>
+        </div>
+
+        <div class="ops-panel" data-ops-panel="overview" role="tabpanel">
+          <div class="ops-stat-grid" id="ops-stat-grid"></div>
+          <div class="ops-dashboard-grid">
+            <article class="ops-card ops-card-wide">
+              <div class="ops-card-heading"><div><small>AGENT FLEET</small><h3>Who's doing what</h3></div><span class="ops-live-label"><i></i> Live state</span></div>
+              <div class="ops-agent-list" id="ops-agent-list"></div>
+            </article>
+            <article class="ops-card">
+              <div class="ops-card-heading"><div><small>HUMAN IN THE LOOP</small><h3>Approval inbox</h3></div></div>
+              <div id="ops-approval-inbox"></div>
+            </article>
+          </div>
+          <article class="ops-card ops-telemetry-card">
+            <div class="ops-card-heading"><div><small>COST &amp; LATENCY</small><h3>Measured operating telemetry</h3></div><button class="ops-text-button" id="ops-export" type="button">Export snapshot</button></div>
+            <div class="ops-telemetry-grid" id="ops-telemetry-grid"></div>
+            <p class="ops-honesty">Usage is reported in provider-native units and observed durations. Constella never invents a dollar estimate when a provider invoice is unavailable.</p>
+          </article>
+          <article class="ops-card">
+            <div class="ops-card-heading"><div><small>RECENT EXECUTION</small><h3>Latest agent runs</h3></div><button class="ops-text-button" type="button" data-open-tab="runs">Inspect all</button></div>
+            <div class="ops-run-list" id="ops-run-preview"></div>
+          </article>
+        </div>
+
+        <div class="ops-panel" data-ops-panel="runs" role="tabpanel" hidden>
+          <div class="ops-view-heading"><div><small>END-TO-END EXECUTION</small><h3>Runs and handoffs</h3><p>Every row is live durable state, including evidence waits and exact-version approvals.</p></div><select id="ops-run-filter" aria-label="Filter runs by status"><option value="all">All statuses</option><option value="active">Active only</option><option value="awaiting_approval">Awaiting approval</option><option value="published">Published</option><option value="failed">Failed</option></select></div>
+          <div class="ops-run-list ops-run-list-full" id="ops-run-list"></div>
+        </div>
+
+        <div class="ops-panel" data-ops-panel="journal" role="tabpanel" hidden>
+          <div class="ops-view-heading"><div><small>DURABLE MEMORY</small><h3>Journal timeline</h3><p>Factual milestones, decisions, blockers, and evidence recorded by Logbook.</p></div></div>
+          <div class="ops-timeline" id="ops-journal-list"></div>
+        </div>
+
+        <div class="ops-panel" data-ops-panel="artifacts" role="tabpanel" hidden>
+          <div class="ops-view-heading"><div><small>VERSIONED OUTPUT</small><h3>Artifacts and publications</h3><p>Rendered evidence with version, approval, dimensions, duration, and public destination.</p></div></div>
+          <div class="ops-artifact-grid" id="ops-artifact-list"></div>
+        </div>
+
+        <p class="workspace-note">Authenticated with Clerk · Read-only operator projection from Convex · Publishing remains gated in Telegram so browser code never receives a bridge capability or provider secret.</p>
       </section>
 
       <section class="final-cta shell">

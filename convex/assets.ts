@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 
 import { internalMutation, query } from "./_generated/server";
 import { DEMO_CHAT_IDENTITY, DEMO_WORKSPACE_ID } from "./constants";
+import { handoffPolicies, routeAgentTask } from "./lib/agency";
 import {
   assertRunTransition,
   nextStateVersion,
@@ -113,6 +114,22 @@ export const ingest = internalMutation({
         evidenceAssetIds,
         pendingAssetRequest: null,
         updatedAt: now,
+      });
+      await ctx.db.insert("agentHandoffs", {
+        workspaceId: DEMO_WORKSPACE_ID,
+        chatIdentity: DEMO_CHAT_IDENTITY,
+        contentRunId: selected._id,
+        managerRole: "supervisor",
+        fromRole: "supervisor",
+        toRole: routeAgentTask("content.asset_resume"),
+        taskCategory: "content.asset_resume",
+        currentTask:
+          selected.pendingAssetRequest?.prompt ??
+          "Resume the waiting story with the matched evidence asset.",
+        recentJournalEventIds: selected.journalEventIds,
+        policyRefs: [...handoffPolicies("content.asset_resume")],
+        status: "accepted",
+        createdAt: now,
       });
     }
 

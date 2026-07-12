@@ -54,11 +54,12 @@ class PluginSmokeTests(unittest.TestCase):
     def tearDown(self):
         self.env.stop()
 
-    def test_registers_nine_tools_two_skills_and_gate(self):
+    def test_registers_ten_tools_two_skills_and_gate(self):
         ctx = FakeContext()
         self.plugin.register(ctx)
-        self.assertEqual(9, len(ctx.tools))
+        self.assertEqual(10, len(ctx.tools))
         self.assertIn("asset_ingest", {tool["name"] for tool in ctx.tools})
+        self.assertIn("linkup_research", {tool["name"] for tool in ctx.tools})
         self.assertEqual({"logbook", "correspondent"}, {name for name, _ in ctx.skills})
         gate = ctx.hooks[0][1]
         gated = gate("approve_run", {"run_id": "run-1", "artifact_version": 2})
@@ -124,6 +125,21 @@ class PluginSmokeTests(unittest.TestCase):
         }))
         self.assertFalse(result["ok"])
         self.assertIn("cache", result["error"])
+
+    def test_linkup_research_uses_typed_bridge_route_without_provider_key(self):
+        with patch.object(self.plugin.tools.RelayCrewTransport, "request", return_value={
+            "provider": "linkup", "answer": "Grounded context", "sources": []
+        }) as request:
+            result = json.loads(self.plugin.tools.linkup_research({
+                "query": "What changed in agentic social publishing this week?",
+                "depth": "standard", "max_results": 4,
+            }))
+        self.assertTrue(result["ok"])
+        request.assert_called_once_with("POST", "/research/search", {
+            "query": "What changed in agentic social publishing this week?",
+            "depth": "standard", "max_results": 4,
+        })
+        self.assertNotIn("api_key", json.dumps(request.call_args))
 
     def test_render_returns_native_telegram_media_directive(self):
         with patch.object(self.plugin.tools.RelayCrewTransport, "request", return_value={

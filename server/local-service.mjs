@@ -8,7 +8,7 @@ import path from "node:path";
  * It is intentionally honest about its scope: durable JSON on one machine, with
  * the exact five POC collections used by the Convex schema.
  */
-export function createLocalRelayCrewService({ config, tts, renderer, blueskyPublisher }) {
+export function createLocalRelayCrewService({ config, tts, renderer, blueskyPublisher, linkupSearcher }) {
   const store = createJsonStore(config.localStatePath);
   const receipts = new Map();
 
@@ -33,6 +33,13 @@ export function createLocalRelayCrewService({ config, tts, renderer, blueskyPubl
 
   return {
     mode: "local-poc",
+
+    async researchWeb(body) {
+      if (!linkupSearcher?.configured || typeof linkupSearcher.search !== "function") {
+        throw httpError(503, "Linkup is not configured", "LINKUP_NOT_CONFIGURED");
+      }
+      return await linkupSearcher.search(body);
+    },
 
     async journalEvent(body) {
       const summary = required(body.summary, "summary");
@@ -173,7 +180,9 @@ export function createLocalRelayCrewService({ config, tts, renderer, blueskyPubl
       if (!["selecting_story", "scripting", "generating_audio"].includes(run.status)) {
         throw httpError(409, `Run cannot generate narration from ${run.status}`, "INVALID_RUN_TRANSITION");
       }
-      const audio = await tts({ script, voice: body.voice, language: body.language ?? "en", pace: body.pace ?? "natural" });
+      const ttsResult = await tts({ script, voice: body.voice, language: body.language ?? "en", pace: body.pace ?? "natural" });
+      const audio = Buffer.isBuffer(ttsResult) ? ttsResult : ttsResult.audio;
+      if (!Buffer.isBuffer(audio)) throw new Error("ElevenLabs TTS returned invalid audio");
       const assetId = id("asset");
       const saved = await saveMedia(audio, { id: assetId, extension: ".mp3" });
       await store.update((state) => {

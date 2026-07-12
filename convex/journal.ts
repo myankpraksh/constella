@@ -2,7 +2,9 @@ import { ConvexError, v } from "convex/values";
 
 import { internalMutation, query } from "./_generated/server";
 import { DEMO_CHAT_IDENTITY, DEMO_WORKSPACE_ID } from "./constants";
+import { handoffPolicies, routeAgentTask } from "./lib/agency";
 import { requireNonBlank } from "./lib/guards";
+import { assertAgentRunning } from "./lib/operator";
 import { journalKindValidator, journalSourceValidator } from "./validators";
 
 export const record = internalMutation({
@@ -15,6 +17,7 @@ export const record = internalMutation({
     occurredAt: v.number(),
   },
   handler: async (ctx, args) => {
+    await assertAgentRunning(ctx, "logbook");
     const sourceEventId = requireNonBlank(args.sourceEventId, "sourceEventId");
     const sourceKey = `${args.source}:${sourceEventId}`;
     const existing = await ctx.db
@@ -35,7 +38,7 @@ export const record = internalMutation({
       return existing._id;
     }
 
-    return await ctx.db.insert("journalEvents", {
+    const eventId = await ctx.db.insert("journalEvents", {
       workspaceId: DEMO_WORKSPACE_ID,
       chatIdentity: DEMO_CHAT_IDENTITY,
       source: args.source,
@@ -47,6 +50,20 @@ export const record = internalMutation({
       occurredAt: args.occurredAt,
       createdAt: Date.now(),
     });
+    await ctx.db.insert("agentHandoffs", {
+      workspaceId: DEMO_WORKSPACE_ID,
+      chatIdentity: DEMO_CHAT_IDENTITY,
+      managerRole: "supervisor",
+      fromRole: "supervisor",
+      toRole: routeAgentTask("journal.update"),
+      taskCategory: "journal.update",
+      currentTask: args.summary.trim(),
+      recentJournalEventIds: [eventId],
+      policyRefs: [...handoffPolicies("journal.update")],
+      status: "completed",
+      createdAt: Date.now(),
+    });
+    return eventId;
   },
 });
 

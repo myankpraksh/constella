@@ -55,6 +55,13 @@ def journal_query(args, **kwargs):
     return _result(call)
 
 
+def linkup_research(args, **kwargs):
+    return _result(lambda: RelayCrewTransport().request(
+        "POST", "/research/search",
+        _clean(args, "query", "run_id", "depth", "max_results", "include_domains", "exclude_domains"),
+    ))
+
+
 def run_start(args, **kwargs):
     def call():
         if args.get("run_id"):

@@ -34,6 +34,19 @@ JOURNAL_QUERY = {
     }, ["scope"]),
 }
 
+LINKUP_RESEARCH = {
+    "name": "linkup_research",
+    "description": "Research current web context with Linkup before choosing a build-in-public angle or making a time-sensitive claim. Returns a sourced answer; provider credentials remain server-side.",
+    "parameters": _object({
+        "query": {"type": "string", "minLength": 3, "maxLength": 600, "description": "Focused research question grounded in the user's product or journal facts."},
+        "run_id": {"type": "string", "description": "Optional active run ID so Linkup latency and cost join the same trace."},
+        "depth": {"type": "string", "enum": ["fast", "standard", "deep"], "default": "standard"},
+        "max_results": {"type": "integer", "minimum": 1, "maximum": 10, "default": 5},
+        "include_domains": {"type": "array", "items": {"type": "string"}, "maxItems": 10, "description": "Optional domains to require, without protocols or paths."},
+        "exclude_domains": {"type": "array", "items": {"type": "string"}, "maxItems": 10, "description": "Optional domains to omit, without protocols or paths."},
+    }, ["query"]),
+}
+
 RUN_START = {
     "name": "run_start",
     "description": "Create a Constella production run, or resume an existing run from canonical tool state by supplying run_id. Never recreate a run merely because chat context was lost.",

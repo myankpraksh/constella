@@ -15,13 +15,34 @@ const ASSET_KIND_MAP = new Map([
   ["image_or_video", "image_or_video"],
 ]);
 
-export function createRelayCrewService({ convex, api, config, tts, renderer, blueskyPublisher }) {
+export function createRelayCrewService({ convex, api, config, tts, renderer, blueskyPublisher, linkupSearcher }) {
   if (!config.convexBridgeSecret || config.convexBridgeSecret.length < 32) {
     throw new Error("Convex bridge capability is not configured");
   }
   const authenticated = (input = {}) => ({ bridgeSecret: config.convexBridgeSecret, ...input });
   const receipts = new Map();
   const localAssets = new Map();
+
+  async function recordTelemetry(contentRunId, step) {
+    if (!contentRunId) return;
+    try {
+      await convex.action(api.bridge.recordTelemetry, authenticated({
+        contentRunId,
+        stepKey: step.stepKey,
+        actorRole: step.actorRole ?? "correspondent",
+        operation: step.operation,
+        provider: step.provider,
+        startedAt: step.startedAt,
+        completedAt: step.completedAt,
+        costUsd: step.costUsd,
+        costSource: step.costSource,
+        status: step.status ?? "ok",
+      }));
+    } catch (error) {
+      // A telemetry outage must not duplicate an already-paid provider action.
+      console.warn(`[constella] telemetry receipt failed: ${safeError(error)}`);
+    }
+  }
 
   async function getRun(runId) {
     const run = await convex.query(api.runs.get, { contentRunId: required(runId, "run_id") });
@@ -55,6 +76,45 @@ export function createRelayCrewService({ convex, api, config, tts, renderer, blu
   }
 
   return {
+    async researchWeb(body) {
+      const startedAt = Date.now();
+      try {
+        const result = await requireLinkup(linkupSearcher).search(body);
+        const completedAt = Date.now();
+        const usage = result.usage ?? {};
+        await recordTelemetry(body.run_id, {
+          stepKey: `linkup.${randomUUID()}`,
+          operation: "research-current-context",
+          provider: "linkup",
+          startedAt,
+          completedAt,
+          costUsd: usage.cost_usd ?? 0,
+          costSource: usage.cost_source ?? "linkup/provider-cost-unreported",
+        });
+        return {
+          ...result,
+          telemetry: {
+            latency_ms: completedAt - startedAt,
+            cost_usd: usage.cost_usd ?? null,
+            cost_source: usage.cost_source ?? "linkup/provider-cost-unreported",
+          },
+        };
+      } catch (error) {
+        const completedAt = Date.now();
+        await recordTelemetry(body.run_id, {
+          stepKey: `linkup.${randomUUID()}`,
+          operation: "research-current-context",
+          provider: "linkup",
+          startedAt,
+          completedAt,
+          costUsd: 0,
+          costSource: "linkup/failed-requests-not-charged",
+          status: "error",
+        });
+        throw error;
+      }
+    },
+
     async journalEvent(body) {
       required(body.event_type, "event_type");
       required(body.summary, "summary");
@@ -167,11 +227,25 @@ export function createRelayCrewService({ convex, api, config, tts, renderer, blu
         script: body.script,
         caption: run.caption ?? body.script.slice(0, 280),
       }));
-      const audio = await tts({
+      const ttsStartedAt = Date.now();
+      const ttsResult = await tts({
         script: body.script,
         voice: body.voice,
         language: body.language ?? "en",
         pace: body.pace ?? "natural",
+      });
+      const ttsCompletedAt = Date.now();
+      const audio = Buffer.isBuffer(ttsResult) ? ttsResult : ttsResult.audio;
+      const ttsUsage = Buffer.isBuffer(ttsResult) ? null : ttsResult.usage;
+      if (!Buffer.isBuffer(audio)) throw new Error("ElevenLabs TTS returned invalid audio");
+      await recordTelemetry(runId, {
+        stepKey: `elevenlabs.tts.${run.stateVersion}`,
+        operation: "generate-narration",
+        provider: "elevenlabs",
+        startedAt: ttsStartedAt,
+        completedAt: ttsCompletedAt,
+        costUsd: ttsUsage?.costUsd ?? 0,
+        costSource: ttsUsage?.costSource ?? "elevenlabs/provider-cost-unreported",
       });
       const sourceAssetId = `tts-${randomUUID()}`;
       const fileName = `${sourceAssetId}.mp3`;
@@ -205,6 +279,7 @@ export function createRelayCrewService({ convex, api, config, tts, renderer, blu
       }
       const narrationId = body.narration_id ?? run.narrationAssetId;
       const audioPath = narrationId ? await resolveMediaPath(String(narrationId), byId.get(String(narrationId)), localAssets, config, false) : null;
+      const renderStartedAt = Date.now();
       const result = await renderer({
         run,
         assets: resolvedAssets,
@@ -212,6 +287,16 @@ export function createRelayCrewService({ convex, api, config, tts, renderer, blu
         captions: body.captions !== false,
         notes: body.render_notes,
         workDir: path.join(config.workDir, safeName(runId)),
+      });
+      const renderCompletedAt = Date.now();
+      await recordTelemetry(runId, {
+        stepKey: `hyperframes.render.${run.artifactVersion + 1}`,
+        operation: "render-vertical-reel",
+        provider: "hyperframes-on-oci-ampere",
+        startedAt: renderStartedAt,
+        completedAt: renderCompletedAt,
+        costUsd: 0,
+        costSource: "oci-ampere-always-free/no-incremental-render-charge",
       });
       const video = await readFile(result.outputPath);
       const sourceAssetId = `render-${randomUUID()}`;
@@ -339,6 +424,7 @@ export function createBridgeServer({ service, config }) {
       let status = 200;
       if (request.method === "POST" && route === "/journal/events") data = await service.journalEvent(body);
       else if (request.method === "POST" && route === "/journal/query") data = await service.journalQuery(body);
+      else if (request.method === "POST" && route === "/research/search") data = await service.researchWeb(body);
       else if (request.method === "POST" && route === "/assets" && service.ingestAsset) { data = await service.ingestAsset(body); status = 201; }
       else if (request.method === "POST" && route === "/runs") { data = await service.createRun(body); status = 201; }
       else {
@@ -363,6 +449,13 @@ export function createBridgeServer({ service, config }) {
   });
 }
 
+function requireLinkup(searcher) {
+  if (!searcher?.configured || typeof searcher.search !== "function") {
+    throw httpError(503, "Linkup is not configured", "LINKUP_NOT_CONFIGURED");
+  }
+  return searcher;
+}
+
 function servePublication(response, { publication, run, asset }) {
   const title = escapeHtml(run.storyTitle ?? "Constella update");
   const caption = escapeHtml(publication.caption ?? run.caption ?? "");
@@ -382,7 +475,23 @@ export function createElevenLabsTts(config) {
       body: JSON.stringify({ text: script, model_id: "eleven_multilingual_v2", voice_settings: { speed: pace === "slow" ? 0.85 : pace === "fast" ? 1.15 : 1 } }),
     });
     if (!response.ok) throw new Error(`ElevenLabs TTS failed (${response.status})`);
-    return Buffer.from(await response.arrayBuffer());
+    const rawCharacterCost = Number(response.headers.get("character-cost"));
+    const characterCost =
+      Number.isFinite(rawCharacterCost) && rawCharacterCost >= 0
+        ? rawCharacterCost
+        : Array.from(script).length;
+    return {
+      audio: Buffer.from(await response.arrayBuffer()),
+      usage: {
+        characterCost,
+        // Multilingual v2 public PAYG rate: $0.10 per 1,000 characters.
+        costUsd: Math.round(characterCost * 0.0001 * 1_000_000) / 1_000_000,
+        costSource:
+          response.headers.get("character-cost") !== null
+            ? "elevenlabs-character-cost-header@$0.10-per-1k-multilingual-v2"
+            : "elevenlabs-input-character-estimate@$0.10-per-1k-multilingual-v2",
+      },
+    };
   };
 }
 

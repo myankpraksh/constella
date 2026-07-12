@@ -1,7 +1,11 @@
 import { httpRouter } from "convex/server";
 
 import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import { httpAction } from "./_generated/server";
+
+// Convex injects process.env in its default runtime; keep Node typings out.
+declare const process: { env: Record<string, string | undefined> };
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>'"]/g, (character) => {
@@ -80,8 +84,115 @@ const showReel = httpAction(async (ctx, request) => {
   });
 });
 
+const showOperations = httpAction(async (ctx) => {
+  const snapshot = await ctx.runQuery(internal.operations.snapshot, {});
+  const artifacts = await Promise.all(
+    snapshot.artifacts.map(async (artifact) => ({
+      ...artifact,
+      mediaUrl: artifact.storageId
+        ? await ctx.storage.getUrl(artifact.storageId)
+        : artifact.externalUrl,
+      storageId: undefined,
+      externalUrl: undefined,
+    })),
+  );
+  return Response.json(
+    { ...snapshot, artifacts },
+    {
+      headers: {
+        "access-control-allow-origin": "*",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+      },
+    },
+  );
+});
+
+const ALLOWED_OPERATOR_ORIGINS = new Set([
+  "https://constella-agent.constella-agent.workers.dev",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]);
+
+function operatorCors(request: Request) {
+  const origin = request.headers.get("origin");
+  return {
+    "access-control-allow-origin": origin && ALLOWED_OPERATOR_ORIGINS.has(origin) ? origin : "https://constella-agent.constella-agent.workers.dev",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type, x-constella-operator-token",
+    "access-control-max-age": "86400",
+    vary: "origin",
+  };
+}
+
+const preflightOperations = httpAction(async (_ctx, request) =>
+  new Response(null, { status: 204, headers: operatorCors(request) }),
+);
+
+const manageOperations = httpAction(async (ctx, request) => {
+  const origin = request.headers.get("origin");
+  if (origin && !ALLOWED_OPERATOR_ORIGINS.has(origin)) {
+    return Response.json({ error: "ORIGIN_NOT_ALLOWED" }, { status: 403, headers: operatorCors(request) });
+  }
+  const expectedToken = process.env.CONSTELLA_OPERATOR_TOKEN;
+  const suppliedToken = request.headers.get("x-constella-operator-token");
+  if (!expectedToken || !suppliedToken || suppliedToken !== expectedToken) {
+    return Response.json({ error: "OPERATOR_AUTH_REQUIRED" }, { status: 401, headers: operatorCors(request) });
+  }
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json() as Record<string, unknown>;
+  } catch {
+    return Response.json({ error: "INVALID_JSON" }, { status: 400, headers: operatorCors(request) });
+  }
+  const actor = typeof body.actor === "string" ? body.actor : "";
+  try {
+    if (body.action === "agent.update") {
+      const agentId = body.agentId;
+      const status = body.status;
+      const operatingBrief = body.operatingBrief;
+      if (
+        !["hermes", "logbook", "correspondent", "approval"].includes(String(agentId)) ||
+        !["running", "paused"].includes(String(status)) ||
+        typeof operatingBrief !== "string"
+      ) {
+        throw new Error("INVALID_AGENT_UPDATE");
+      }
+      const result = await ctx.runMutation(internal.operations.updateAgent, {
+        agentId: agentId as "hermes" | "logbook" | "correspondent" | "approval",
+        status: status as "running" | "paused",
+        operatingBrief,
+        actor,
+      });
+      return Response.json({ ok: true, result }, { headers: { ...operatorCors(request), "cache-control": "no-store" } });
+    }
+    if (body.action === "artifact.review") {
+      if (
+        typeof body.contentRunId !== "string" ||
+        !["approve", "request_changes"].includes(String(body.decision))
+      ) {
+        throw new Error("INVALID_ARTIFACT_REVIEW");
+      }
+      const result = await ctx.runMutation(internal.operations.reviewArtifact, {
+        contentRunId: body.contentRunId as Id<"contentRuns">,
+        decision: body.decision as "approve" | "request_changes",
+        note: typeof body.note === "string" ? body.note : undefined,
+        actor,
+      });
+      return Response.json({ ok: true, result }, { headers: { ...operatorCors(request), "cache-control": "no-store" } });
+    }
+    return Response.json({ error: "UNKNOWN_ACTION" }, { status: 400, headers: operatorCors(request) });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "OPERATOR_ACTION_FAILED";
+    return Response.json({ error: message }, { status: 409, headers: operatorCors(request) });
+  }
+});
+
 const http = httpRouter();
 http.route({ pathPrefix: "/reels/", method: "GET", handler: showReel });
 http.route({ pathPrefix: "/api/reels/", method: "GET", handler: showReel });
+http.route({ path: "/api/operations", method: "GET", handler: showOperations });
+http.route({ path: "/api/operations", method: "OPTIONS", handler: preflightOperations });
+http.route({ path: "/api/operations", method: "POST", handler: manageOperations });
 
 export default http;

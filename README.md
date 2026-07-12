@@ -4,7 +4,7 @@
 
 **One assistant. A constellation of agents.**
 
-Constella is a Hermes-powered agent crew that lives in Telegram. Its first two specialists turn everyday build updates into a durable journal and an evidence-backed, narrated build-in-public reel—then stop for the human to approve the exact artifact before anything is published.
+Constella is a Hermes-powered agent crew that lives in Telegram. Its first two specialists turn everyday build updates into a durable journal, research current context with Linkup, and create an evidence-backed narrated build-in-public reel—then stop for the human to approve the exact artifact before anything is published.
 
 - **Live proof:** [approved Constella publication](https://marvelous-porpoise-859.convex.site/reels/hermes-1783849165258-07b8e1ea-v1)
 - **Public website:** [https://constella-agent.constella-agent.workers.dev](https://constella-agent.constella-agent.workers.dev)
@@ -34,6 +34,8 @@ flowchart LR
     H --> J["Logbook skill"]
     J --> C["Convex journal + run state"]
     C --> H
+    H --> L["Linkup sourced web research"]
+    L --> H
     H --> E{"Enough evidence?"}
     E -- "No" --> Q["Ask for one missing asset"]
     Q --> TG
@@ -73,10 +75,11 @@ The public proof above is the final output of that chain, not a design mockup.
 | Boundary | Owns | Does not own |
 |---|---|---|
 | Hermes | Telegram conversation, agent judgment, skills, tool selection, soft memory | Durable workflow truth, credentials, approval enforcement |
-| Constella Hermes plugin | Nine narrow tool contracts and two skills: Logbook and Correspondent | Provider secrets or arbitrary network/file access |
+| Constella Hermes plugin | Ten narrow tool contracts and two skills: Logbook and Correspondent | Provider secrets or arbitrary network/file access |
 | Convex | Five-table durable state, legal transitions, correlation, approvals, publications, public proof page | Open-ended agent reasoning or native media rendering |
 | Integration bridge | Typed provider translation, TTS/render orchestration, one-time approval receipt | Editorial decisions or client-side credentials |
 | ElevenLabs | Narration audio | Script truth or publishing permission |
+| Linkup | Current, cited market/competitor context for Correspondent's story preparation | Proof of the user's own shipped work or editorial authority |
 | HyperFrames + FFmpeg | Deterministic vertical video composition and conservative fallback | Workflow or approval state |
 | Cloudflare + Clerk | Public product surface and web identity | Hermes execution or tenant secrets in browser code |
 | OCI Ampere | Persistent ARM64 execution for Hermes, LiteLLM, bridge, and media rendering | Durable product state |
@@ -88,10 +91,11 @@ The demo runs on an Ubuntu 24.04 OCI Ampere `VM.Standard.A1.Flex` host with 2 OC
 - **Hermes** — supervisor, Telegram gateway, skills, memory, and tool execution.
 - **Convex** — five durable collections, state-machine mutations, immutable approvals, idempotent publication, and the public proof URL.
 - **ElevenLabs** — real text-to-speech narration for the reel.
+- **Linkup** — live sourced web research used by Correspondent before it selects an angle involving current market, competitor, or trend context.
 - **HyperFrames** — real 1080×1920 composition constrained to 20 seconds, with FFmpeg as a transparent fallback path.
 - **Clerk** — sign-up, sign-in, and user-profile client integration for the web surface.
 - **Cloudflare Workers** — generated public hostname for the product website; R2 is the planned media store after the POC.
-- **Bluesky** — a typed, approval-gated video publishing adapter with mocked integration coverage. No live Bluesky post is claimed by this build.
+- **Bluesky** — the approved canonical reel was published through the typed video adapter: [live post](https://bsky.app/profile/did%3Aplc%3Aephk2pqi27immcykl2hht5vx/post/3mqgzinttp72x).
 - **OCI Ampere** — always-on, GPU-free compute for Hermes and native media workloads.
 
 The model provider is kept behind one OpenAI-compatible LiteLLM gateway. Constella code uses stable model aliases, so changing the upstream model does not require rewriting agents or tools.
@@ -126,14 +130,15 @@ npm --prefix web run build
 
 ## Verified on 12 July 2026
 
-- `npm run poc:verify`: **15/15** bridge and renderer tests passed.
-- Hermes plugin suite: **7/7** tests passed.
-- Convex capability boundary: **2/2** tests passed.
+- `npm run poc:verify`: **19/19** bridge and renderer tests passed.
+- Hermes plugin suite: **8/8** tests passed.
+- Convex agency, telemetry, and capability boundary: **6/6** tests passed.
 - Convex TypeScript: `npx tsc --noEmit -p convex/tsconfig.json` passed.
 - Live Convex proof: HTTP **200**, returning the branded Constella publication.
 - Remote runtime: real Hermes tool call, Telegram polling connection, and ARM HyperFrames render passed.
+- Real Linkup query: **3 cited sources** returned through the typed adapter; credentials and response text were not printed.
 
-The tests cover the local evidence → narration → render → approval → publish path, one-use approval receipts, workspace mismatch rejection, credential redaction, arbitrary file rejection, Bluesky approval gating, duration validation, and deterministic composition.
+The tests cover Linkup research, the local evidence → narration → render → approval → publish path, one-use approval receipts, workspace mismatch rejection, credential redaction, arbitrary file rejection, Bluesky approval gating, duration validation, and deterministic composition.
 
 ## Security and approval story
 

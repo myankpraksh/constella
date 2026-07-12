@@ -5,7 +5,7 @@ import { request as httpRequest } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { createBridgeServer, createRelayCrewService } from "../bridge.mjs";
+import { createBridgeServer, createElevenLabsTts, createRelayCrewService } from "../bridge.mjs";
 
 test("Convex service fails closed without a server-held bridge capability", () => {
   assert.throws(
@@ -16,10 +16,66 @@ test("Convex service fails closed without a server-held bridge capability", () =
   );
 });
 
+test("provider telemetry records Linkup cost and measured latency against the run", async () => {
+  const recordTelemetry = Symbol("recordTelemetry");
+  const receipts = [];
+  const service = createRelayCrewService({
+    convex: {
+      action: async (ref, args) => {
+        assert.equal(ref, recordTelemetry);
+        receipts.push(args);
+      },
+    },
+    api: { bridge: { recordTelemetry } },
+    config: { convexBridgeSecret: "s".repeat(32) },
+    tts: async () => Buffer.alloc(0),
+    renderer: async () => ({}),
+    linkupSearcher: {
+      configured: true,
+      search: async () => ({
+        provider: "linkup",
+        answer: "Grounded",
+        sources: [],
+        usage: { cost_usd: 0.006, cost_source: "linkup-public-rate-card" },
+      }),
+    },
+  });
+  const result = await service.researchWeb({ query: "current context", run_id: "run-1" });
+  assert.equal(receipts.length, 1);
+  assert.equal(receipts[0].contentRunId, "run-1");
+  assert.equal(receipts[0].provider, "linkup");
+  assert.equal(receipts[0].costUsd, 0.006);
+  assert.ok(receipts[0].completedAt >= receipts[0].startedAt);
+  assert.equal(result.telemetry.cost_usd, 0.006);
+});
+
+test("ElevenLabs adapter converts provider character-cost into a dollar receipt", async () => {
+  const priorFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(Buffer.from("audio"), {
+      status: 200,
+      headers: { "character-cost": "125" },
+    });
+  try {
+    const tts = createElevenLabsTts({
+      elevenLabsApiKey: "test-key",
+      elevenLabsVoiceId: "voice-1",
+    });
+    const result = await tts({ script: "hello", pace: "natural" });
+    assert.deepEqual(result.audio, Buffer.from("audio"));
+    assert.equal(result.usage.characterCost, 125);
+    assert.equal(result.usage.costUsd, 0.0125);
+    assert.match(result.usage.costSource, /character-cost-header/);
+  } finally {
+    globalThis.fetch = priorFetch;
+  }
+});
+
 async function fixture(overrides = {}) {
   const service = {
     journalEvent: async (body) => ({ event_id: body.event_type }),
     journalQuery: async () => ({ events: [] }),
+    researchWeb: async (body) => ({ provider: "linkup", answer: body.query, sources: [] }),
     createRun: async () => ({ _id: "run-1" }),
     getRun: async (id) => ({ _id: id }),
     requestAsset: async () => ({}), narrate: async () => ({}), render: async () => ({}),
@@ -44,6 +100,14 @@ test("health and Hermes route payloads", async (t) => {
   });
   assert.equal(response.status, 200);
   assert.equal(response.body.event_id, "decision");
+
+  const research = await requestJson(`${base}/api/hermes/research/search`, {
+    method: "POST", headers: { "content-type": "application/json", "x-relaycrew-workspace": "demo" },
+    body: { query: "current agent publishing context", depth: "standard" },
+  });
+  assert.equal(research.status, 200);
+  assert.equal(research.body.provider, "linkup");
+  assert.equal(research.body.answer, "current agent publishing context");
 });
 
 test("workspace mismatch fails closed", async (t) => {

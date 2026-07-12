@@ -3,7 +3,9 @@ import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, query, type MutationCtx } from "./_generated/server";
 import { DEMO_CHAT_IDENTITY, DEMO_WORKSPACE_ID } from "./constants";
+import { handoffPolicies, routeAgentTask } from "./lib/agency";
 import { assertExpectedVersion, requireNonBlank } from "./lib/guards";
+import { assertAgentRunning } from "./lib/operator";
 import { assertRunTransition, nextStateVersion } from "./lib/workflow";
 import { requestedAssetKindValidator } from "./validators";
 
@@ -22,6 +24,7 @@ export const create = internalMutation({
     journalEventIds: v.array(v.id("journalEvents")),
   },
   handler: async (ctx, args) => {
+    await assertAgentRunning(ctx, "correspondent");
     const runKey = requireNonBlank(args.runKey, "runKey");
     const existing = await ctx.db
       .query("contentRuns")
@@ -46,7 +49,7 @@ export const create = internalMutation({
       }
     }
     const now = Date.now();
-    return await ctx.db.insert("contentRuns", {
+    const contentRunId = await ctx.db.insert("contentRuns", {
       workspaceId: DEMO_WORKSPACE_ID,
       chatIdentity: DEMO_CHAT_IDENTITY,
       runKey,
@@ -60,6 +63,21 @@ export const create = internalMutation({
       createdAt: now,
       updatedAt: now,
     });
+    await ctx.db.insert("agentHandoffs", {
+      workspaceId: DEMO_WORKSPACE_ID,
+      chatIdentity: DEMO_CHAT_IDENTITY,
+      contentRunId,
+      managerRole: "supervisor",
+      fromRole: "supervisor",
+      toRole: routeAgentTask("content.make_post"),
+      taskCategory: "content.make_post",
+      currentTask: `Create an evidence-backed build story for ${runKey}`,
+      recentJournalEventIds: args.journalEventIds,
+      policyRefs: [...handoffPolicies("content.make_post")],
+      status: "accepted",
+      createdAt: now,
+    });
+    return contentRunId;
   },
 });
 
@@ -71,6 +89,7 @@ export const saveStory = internalMutation({
     angle: v.string(),
   },
   handler: async (ctx, args) => {
+    await assertAgentRunning(ctx, "correspondent");
     const run = await requireRun(ctx, args.contentRunId);
     assertExpectedVersion(run.stateVersion, args.expectedStateVersion);
     if (run.status === "collecting") {
@@ -97,6 +116,7 @@ export const requestAsset = internalMutation({
     prompt: v.string(),
   },
   handler: async (ctx, args) => {
+    await assertAgentRunning(ctx, "correspondent");
     const run = await requireRun(ctx, args.contentRunId);
     assertExpectedVersion(run.stateVersion, args.expectedStateVersion);
     assertRunTransition(run.status, "waiting_for_asset");
@@ -135,6 +155,7 @@ export const saveScript = internalMutation({
     caption: v.string(),
   },
   handler: async (ctx, args) => {
+    await assertAgentRunning(ctx, "correspondent");
     const run = await requireRun(ctx, args.contentRunId);
     assertExpectedVersion(run.stateVersion, args.expectedStateVersion);
     if (run.status === "selecting_story") {
@@ -159,6 +180,7 @@ export const attachNarration = internalMutation({
     assetId: v.id("assets"),
   },
   handler: async (ctx, args) => {
+    await assertAgentRunning(ctx, "correspondent");
     const run = await requireRun(ctx, args.contentRunId);
     assertExpectedVersion(run.stateVersion, args.expectedStateVersion);
     assertRunTransition(run.status, "generating_audio");
@@ -187,6 +209,7 @@ export const attachRender = internalMutation({
     assetId: v.id("assets"),
   },
   handler: async (ctx, args) => {
+    await assertAgentRunning(ctx, "correspondent");
     const run = await requireRun(ctx, args.contentRunId);
     assertExpectedVersion(run.stateVersion, args.expectedStateVersion);
     if (run.status === "generating_audio") {
@@ -234,6 +257,7 @@ export const requestRevision = internalMutation({
     expectedStateVersion: v.number(),
   },
   handler: async (ctx, args) => {
+    await assertAgentRunning(ctx, "correspondent");
     const run = await requireRun(ctx, args.contentRunId);
     assertExpectedVersion(run.stateVersion, args.expectedStateVersion);
     assertRunTransition(run.status, "scripting");
@@ -253,6 +277,7 @@ export const terminate = internalMutation({
     reason: v.string(),
   },
   handler: async (ctx, args) => {
+    await assertAgentRunning(ctx, "correspondent");
     const run = await requireRun(ctx, args.contentRunId);
     assertExpectedVersion(run.stateVersion, args.expectedStateVersion);
     assertRunTransition(run.status, args.outcome);
@@ -272,6 +297,7 @@ export const startMeasuring = internalMutation({
     expectedStateVersion: v.number(),
   },
   handler: async (ctx, args) => {
+    await assertAgentRunning(ctx, "correspondent");
     const run = await requireRun(ctx, args.contentRunId);
     assertExpectedVersion(run.stateVersion, args.expectedStateVersion);
     assertRunTransition(run.status, "measuring");

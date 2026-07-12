@@ -260,6 +260,16 @@ Every tenant-owned table includes `workspaceId` and an index beginning with `wor
 
 Hermes memory stores soft knowledge such as writing preferences, recurring themes, avoided phrases, audience assumptions, and lessons. It is not the source of truth for credentials, approvals, workflow state, pending requests, publication records, or billing.
 
+### Agency organization and trace
+
+The POC has one explicit manager (`supervisor`) and two named specialists
+(`logbook` and `correspondent`). The manager uses a static category routing
+table in `convex/lib/agency.ts`; this is intentionally an L3 organization, not a
+claim of dynamic planning. Each dispatch is preserved in `agentHandoffs` with
+the current task, relevant journal history, and policy references. Provider
+work writes latency and cost receipts to `runTelemetry`, while Convex computes
+the representative run's wall-clock duration from creation to publication.
+
 ## 7. Credential model
 
 ### Central model gateway

@@ -2,7 +2,7 @@
 
 > **One assistant. A constellation of agents.**
 
-Constella is a Hermes-powered Telegram crew that remembers what a builder shipped, autonomously finds the strongest build-in-public story, asks for missing evidence, creates a narrated reel, and waits for approval of the exact artifact before publishing.
+Constella is a Hermes-powered Telegram crew that remembers what a builder shipped, uses Linkup to research current context, autonomously finds the strongest build-in-public story, asks for missing evidence, creates a narrated reel, and waits for approval of the exact artifact before publishing.
 
 ## Try the proof
 
@@ -23,7 +23,7 @@ Constella turns the work itself into a factual journal and delegates the editori
 Hermes performs four essential agent behaviors:
 
 1. **Autonomous judgment:** it queries the journal, selects the story angle, and decides whether evidence is sufficient.
-2. **Tool use:** it invokes nine typed tools across durable state, asset intake, narration, rendering, approval, and publication.
+2. **Tool use:** it invokes ten typed tools across live sourced research, durable state, asset intake, narration, rendering, approval, and publication.
 3. **Interruption and resumption:** it creates a specific pending asset request, waits for the user, and resumes the same run when deterministic code correlates the response.
 4. **Governed action:** it can propose and assemble a public artifact, but cannot bypass the immutable approval enforced below the model layer.
 
@@ -33,7 +33,7 @@ An LLM-only wrapper can draft text. It cannot reliably own this long-running, ev
 
 1. Send Hermes a real milestone through Telegram and ask Logbook to record it.
 2. Ask Correspondent for a 15-second build-in-public reel using verified facts only.
-3. Watch Hermes inspect durable journal state and request exactly one missing visual.
+3. Watch Hermes call Linkup for current sourced context, inspect durable journal state, and request exactly one missing visual.
 4. Send the requested photo or video; Hermes resumes the existing run rather than starting over.
 5. ElevenLabs creates narration and HyperFrames renders the vertical reel.
 6. Inspect the preview. Approve that exact artifact version.
@@ -60,11 +60,12 @@ flowchart TB
     U["Builder in Telegram"] --> H["Hermes supervisor on OCI Ampere"]
     H --> S1["Logbook skill"]
     H --> S2["Correspondent skill"]
-    S1 --> T["Nine typed Constella tools"]
+    S1 --> T["Ten typed Constella tools"]
     S2 --> T
     T --> B["Loopback integration bridge"]
     B --> C["Convex durable state"]
     B --> E["ElevenLabs TTS"]
+    B --> L["Linkup sourced search"]
     B --> R["HyperFrames + FFmpeg"]
     B --> BS["Approval-gated Bluesky adapter"]
     C --> P["Public proof publication"]
@@ -87,10 +88,11 @@ There is no duplicate workflow coordinator. Convex is the durable workflow engin
 | Hermes | Persistent Telegram supervisor, real tool invocation, two skills, autonomous evidence request and workflow resumption |
 | Convex | Five-table state plane, guarded transitions, approvals, publications, and the live public artifact |
 | ElevenLabs | Narration audio for the generated reel |
+| Linkup | Live sourced search used by Correspondent to ground current market, competitor, and trend context before story selection |
 | HyperFrames | 1080×1920, ≤20-second reel composition; exercised on Windows and OCI ARM64 |
 | Clerk | Sign-up/sign-in/user-profile integration in the product website |
 | Cloudflare | Workers-hosted public web surface on a generated hostname; R2 is reserved for the MVP media plane |
-| Bluesky | Implemented video adapter with real API shape, credential redaction, and approval-gated mocked integration tests; no live post is claimed |
+| Bluesky | Typed video adapter plus a real publication of the human-approved canonical artifact: [live post](https://bsky.app/profile/did%3Aplc%3Aephk2pqi27immcykl2hht5vx/post/3mqgzinttp72x) |
 | OCI | Ubuntu 24.04 Ampere A1 host, 2 OCPU/12 GB, running persistent LiteLLM, bridge, and Hermes gateway services |
 
 The central LiteLLM gateway gives every agent and worker one OpenAI-compatible model boundary. Provider-specific credentials and model IDs remain outside Constella application code.
@@ -100,19 +102,21 @@ The central LiteLLM gateway gives every agent and worker one OpenAI-compatible m
 The following checks passed on 12 July 2026:
 
 ```text
-npm run poc:verify                                      15/15 passed
-python -m unittest discover -s hermes/tests -v           7/7 passed
-npx tsx --test convex/test/bridgeAuth.test.ts             2/2 passed
+npm run poc:verify                                      19/19 passed
+python -m unittest discover -s hermes/tests -v           8/8 passed
+npx tsx --test convex/test/*.test.ts                      6/6 passed
 npx tsc --noEmit -p convex/tsconfig.json                 passed
 GET canonical Convex publication                        HTTP 200
 Remote Hermes tool call + Telegram polling              passed
 HyperFrames render on OCI Ampere ARM64                   passed
+Real Linkup search (redacted output)                     3 sources passed
 ```
 
 Coverage includes:
 
 - the full local evidence → narration → render → approval → publish loop;
-- nine Hermes tools and both skills registering correctly;
+- ten Hermes tools and both skills registering correctly;
+- typed Linkup search forwarding, citation normalization, and provider-secret redaction;
 - publish blocked until approval and receipt consumed only once;
 - workspace mismatch and missing capability rejection;
 - no credential/upstream-body leakage in failures;
@@ -142,6 +146,7 @@ Temporary hackathon credentials are intentionally excluded from this repository 
 - Hermes Logbook and Correspondent skills;
 - durable journal and reel state;
 - deterministic missing-evidence request and resumption;
+- live Linkup research for current story context;
 - ElevenLabs narration and HyperFrames rendering;
 - Telegram preview and explicit approval;
 - public Convex journal artifact;
@@ -168,9 +173,9 @@ Temporary hackathon credentials are intentionally excluded from this repository 
 
 | Path | Purpose |
 |---|---|
-| `hermes/` | Constella plugin, nine tools, Logbook and Correspondent skills, safety tests |
+| `hermes/` | Constella plugin, ten tools, Logbook and Correspondent skills, safety tests |
 | `convex/` | Five-table schema, state machine, bridge actions, approvals, publications, public HTTP surface |
-| `server/` | Local/Convex bridge, ElevenLabs and Bluesky adapters, renderer orchestration |
+| `server/` | Local/Convex bridge, Linkup, ElevenLabs and Bluesky adapters, renderer orchestration |
 | `render/` | HyperFrames composition, validation, tests, and transparent fallback artifacts |
 | `web/` | Branded Clerk-enabled website deployed through Cloudflare |
 | `DEMO.md` | Exact local and Telegram judging script |

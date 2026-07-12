@@ -96,6 +96,22 @@ export const publishApprovedCore = internalMutation({
       publicationId,
       updatedAt: now,
     });
+    await ctx.db.insert("runTelemetry", {
+      workspaceId: DEMO_WORKSPACE_ID,
+      chatIdentity: run.chatIdentity,
+      contentRunId: run._id,
+      stepKey: "workflow.total",
+      actorRole: "supervisor",
+      operation: "journal-to-approved-publication",
+      provider: "constella",
+      startedAt: run.createdAt,
+      completedAt: now,
+      latencyMs: now - run.createdAt,
+      costUsd: 0,
+      costSource: "orchestration/no-direct-provider-charge",
+      status: "ok",
+      createdAt: now,
+    });
     return (await ctx.db.get(publicationId))!;
   },
 });
